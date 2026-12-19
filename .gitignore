@@ -5,3 +5,9 @@ __pycache__/
 *.mp4
 *.gif
 *.zip
+*.bak
+*.tmp
+*.flac
+*.wav
+*.mp3
+.pytest_cache/

@@ -1,10 +1,10 @@
 [project]
 name = "ng8-video-finishing-studio"
-version = "1.0.0"
-description = "ComfyUI loop repair, duplicate detection, RIFE smoothing, slow motion and size-limited GIF export."
+version = "1.1.0"
+description = "ComfyUI video finishing with loop repair, RIFE interpolation, slow motion, soundtrack replacement, audio mixing and size-limited GIF export."
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
-dependencies = ["imageio-ffmpeg>=0.5.1"]
+dependencies = ["imageio-ffmpeg>=0.5.1", "scipy>=1.10"]
 
 [project.urls]
 Repository = "https://github.com/Network-Guy8/ComfyUI-NG8-Video-Finishing-Studio"

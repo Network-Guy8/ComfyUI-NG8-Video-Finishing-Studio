@@ -26,7 +26,7 @@ Use a short 960 × 960 clip with similar start and end poses. Select Loop repair
 - **Loop repair** appends only the intermediate frames. It does not duplicate either endpoint. A 4-frame bridge at 24 fps adds 0.167 seconds. The MP4 player controls repeat playback.
 - **Smooth** raises the frame rate while preserving duration. **Slow motion** stretches duration by the multiplier. RIFE returns (N − 1) × multiplier + 1 frames, so the calculated playback rate may be slightly below a round number. Reduce the multiplier if output would exceed 120 fps.
 - **Export only** skips RIFE. **Manual duplicate threshold** defaults to 0 (off). Try 1–2 for near repeats. This compares sampled RGB pixels on a 0–255 scale and spaces survivors evenly. It can remove deliberate holds and change local audio sync.
-- **Keep audio** defaults off. It retains available sound in Smooth and Export only. Loop repair adds silence during the bridge. Slow motion is muted. GIFs are always silent.
+- **Keep audio** defaults off. It retains available sound in Smooth and Export only. Loop repair adds silence during the bridge. Slow motion discards original audio but can use an external soundtrack. GIFs are always silent.
 - **RTX** is bypassed in the RTX workflow. Select the RTX node and use Ctrl+B to toggle it. It affects MP4 only. GIF export takes the frames before upscaling.
 - **GIF** defaults to 15 decimal MB, a 960 px maximum side and a 24 fps ceiling. The exporter retries at smaller resolutions and checks actual file size. If the limit cannot be met it raises an error. GIF delays have 10 ms precision. Disable save_gif to skip GIF output. To save only GIF, mute Save Video. Long clips can use significant RAM.
 
@@ -52,3 +52,66 @@ The all-in-one example uses external packs for switches and acceleration. For GI
 ## License
 
 MIT. External tools and model weights have their own terms.
+
+## Soundtrack and audio mixing
+
+Version 1.1.0 adds optional external soundtrack support
+directly to NG8 Video Finishing.
+
+Connect a standard ComfyUI Load Audio node to the
+soundtrack input. The file can remain connected when
+external music is disabled.
+
+### Audio controls
+
+| Setting | Default | Function |
+|---|---|---|
+| enable_soundtrack | False | Enable external music |
+| keep_audio | False | Preserve available original audio in Original mode |
+| audio_mode | Original | Select audio processing |
+| original_volume_pct | 30 | Original audio level in Mix mode |
+| music_volume_pct | 100 | External soundtrack level |
+| music_offset_sec | 0 | Delay music or skip its beginning |
+| music_fade_in_sec | 0 | Music fade-in duration |
+| music_fade_out_sec | 1.5 | Music fade-out duration |
+| peak_normalize | False | Enable peak normalization |
+
+### Audio modes
+
+- **Original** follows keep_audio.
+- **Replace** uses the external soundtrack.
+- **Mix** combines available original audio with external music.
+- **Mute** removes all audio.
+
+Replace and Mix require enable_soundtrack to be enabled.
+When disabled, they fall back to Original behavior.
+
+### Recommended cinematic mix
+
+- Enable soundtrack
+- Select Mix
+- Original volume 20%
+- Music volume 100%
+- Fade out 1.5 seconds
+
+### Workflow connections
+
+| Source | Destination |
+|---|---|
+| Video loader audio | NG8 Finishing audio |
+| Load Audio | NG8 Finishing soundtrack |
+| NG8 Finishing audio | Video saver audio |
+| NG8 Finishing images | Video saver images |
+
+### Features
+
+- Conditional soundtrack loading
+- Independent original and music volume controls
+- Automatic soundtrack trimming and silence padding
+- Sample-rate conversion when required
+- Positive and negative soundtrack offsets
+- Configurable fades
+- Optional peak normalization
+- Mono and stereo soundtrack support
+
+GIF exports remain silent.
