@@ -49,10 +49,11 @@ def finish(images, fps, mode, bridge_frames, multiplier, duplicate_threshold, en
     if not len(images) or not math.isfinite(fps) or fps <= 0:
         raise ValueError("Expected a video with frames and a positive frame rate.")
     duration = len(images)/fps
-    frames = deduplicate(images, duplicate_threshold)
     if mode == "Export only":
-        out, seconds = frames, duration
-    elif len(frames)<2:
+        print(f"[NG8] Export only: {len(images)} original frames at {fps:.5f} fps, {duration:.3f} s")
+        return images, fps
+    frames = deduplicate(images, duplicate_threshold)
+    if len(frames)<2:
         raise ValueError("Need two frames. Lower duplicate_threshold or choose a longer clip.")
     elif mode == "Loop repair":
         pair = frames[[-1,0]]
@@ -468,7 +469,7 @@ class NG8Finish:
                 audio_mode = "Original"
         elif soundtrack is None:
             raise ValueError("Connect Load Audio or disable enable_soundtrack.")
-        if duplicate_mode != "Manual":
+        if mode != "Export only" and duplicate_mode != "Manual":
             suggestion = ng8_auto_threshold(images)
             duplicate_threshold = suggestion if duplicate_mode == "Auto" else 0.0
             label = f"{suggestion:.1f}" if suggestion else "no clear repeat pattern"
