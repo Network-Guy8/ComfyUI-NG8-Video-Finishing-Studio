@@ -156,6 +156,69 @@ def ng8_auto_threshold(images):
     return max(candidates)[1] if candidates else 0.0
 
 
+def _ng8_soundtrack(original, music, duration, mode, source_gain, music_gain,
+                    offset, fade_in, fade_out, normalize):
+    import numpy as np
+    if mode == "Mute":
+        return None
+    if mode == "Original" or music is None:
+        return original
+    ref = original if mode == "Mix" else None
+    tracks = [music] if ref is None else [music, ref]
+    sr = max(int(t["sample_rate"]) for t in tracks)
+    if sr <= 0 or duration <= 0:
+        raise ValueError("Invalid sample rate or duration")
+    n = round(duration * sr)
+    channels = max(t["waveform"].shape[1] for t in tracks)
+    if channels not in (1, 2):
+        raise ValueError("Use a mono or stereo soundtrack")
+    out = np.zeros((1, channels, n), dtype=np.float32)
+    for i, audio in enumerate(tracks):
+        rate = int(audio["sample_rate"])
+        wave = audio["waveform"]
+        if rate <= 0 or wave.ndim != 3 or wave.shape[0] != 1:
+            raise ValueError("Expected a single AUDIO clip with a positive sample rate")
+        delay = round(max(0, offset) * sr) if i == 0 else 0
+        start = round(max(0, -offset) * rate) if i == 0 else 0
+        if delay >= n or start >= wave.shape[-1]:
+            if i == 0:
+                raise ValueError("Soundtrack offset leaves no audible samples")
+            continue
+        size = math.ceil((n-delay)*rate/sr)
+        x = wave[..., start:start+size].detach().cpu().float().numpy().copy()
+        if rate != sr:
+            from scipy.signal import resample_poly
+            gcd = math.gcd(rate, sr)
+            x = resample_poly(x, sr//gcd, rate//gcd, axis=-1)
+        x = x[..., :n-delay]
+        x *= (music_gain if i == 0 else source_gain)/100.0
+        if i == 0:
+            a = min(x.shape[-1], round(fade_in * sr))
+            b = min(x.shape[-1], round(fade_out * sr))
+            if a:
+                x[..., :a] *= np.linspace(0,1,a,dtype=np.float32)
+            if b:
+                x[..., -b:] *= np.linspace(1,0,b,dtype=np.float32)
+        out[..., delay:delay+x.shape[-1]] += x
+    peak = float(np.abs(out).max())
+    if not math.isfinite(peak):
+        raise ValueError("Non-finite audio samples")
+    if peak > 0.99 or (normalize and peak > 1e-6):
+        out *= 0.99/peak
+    print(
+        f"[NG8 Finishing Touch] Mode: {mode} | "
+        f"Duration: {duration:.3f}s | "
+        f"Sample rate: {sr} Hz | "
+        f"Channels: {channels} | "
+        f"Original: {source_gain}% | "
+        f"Music: {music_gain}% | "
+        f"Offset: {offset}s | "
+        f"Fade in: {fade_in}s | "
+        f"Fade out: {fade_out}s"
+    )
+    return {"waveform": torch.from_numpy(out), "sample_rate": sr}
+
+
 class NG8Finish:
     CATEGORY = "NG8/Video"
     FUNCTION = "run"
@@ -179,7 +242,15 @@ class NG8Finish:
             "settle_frames":("INT",{"default":7,"min":0,"max":24,"tooltip":"Opening frames to correct after the bridge. Zero changes only the bridge."}),
             "duplicate_mode":(["Manual", "Recommend", "Auto"], {
                 "default":"Manual",
-                "tooltip":"Manual uses duplicate_threshold. Recommend prints the suggestion and leaves frames intact. Auto applies a confident suggestion or keeps all frames."})}}
+                "tooltip":"Manual uses duplicate_threshold. Recommend prints the suggestion and leaves frames intact. Auto applies a confident suggestion or keeps all frames."}),
+            "soundtrack": ("AUDIO",),
+            "audio_mode": (["Original","Replace","Mix","Mute"], {"default":"Original","tooltip":"Original follows keep_audio. Mix uses source audio when available. Replace and Mix use the soundtrack even if keep_audio is off."}),
+            "original_volume_pct": ("FLOAT",{"default":30.0,"min":0.0,"max":200.0,"step":1.0}),
+            "music_volume_pct": ("FLOAT",{"default":100.0,"min":0.0,"max":200.0,"step":1.0}),
+            "music_offset_sec": ("FLOAT",{"default":0.0,"min":-600.0,"max":600.0,"step":0.01,"tooltip":"Positive delays the music. Negative skips the beginning of the music."}),
+            "music_fade_in_sec": ("FLOAT",{"default":0.0,"min":0.0,"max":60.0,"step":0.1}),
+            "music_fade_out_sec": ("FLOAT",{"default":1.5,"min":0.0,"max":60.0,"step":0.1}),
+            "peak_normalize": ("BOOLEAN",{"default":False,"tooltip":"Raise or lower the final mix to 99 percent peak. Peaks above 99 percent are always reduced."})}}
 
     def check_lazy_status(self, mode, **kwargs):
         return ["engine"] if mode != "Export only" and "engine" in kwargs and kwargs["engine"] is None else []
@@ -187,7 +258,9 @@ class NG8Finish:
     def run(self, images, fps, mode, bridge_frames, multiplier, duplicate_threshold,
             keep_audio, engine=None, audio=None, match_exposure=False,
             match_contrast=False, match_color=False, match_strength=0.75, settle_frames=7,
-            duplicate_mode="Manual"):
+            duplicate_mode="Manual", soundtrack=None, audio_mode="Original",
+            original_volume_pct=30.0, music_volume_pct=100.0, music_offset_sec=0.0,
+            music_fade_in_sec=0.0, music_fade_out_sec=1.5, peak_normalize=False):
         if duplicate_mode != "Manual":
             suggestion = ng8_auto_threshold(images)
             duplicate_threshold = suggestion if duplicate_mode == "Auto" else 0.0
@@ -198,11 +271,14 @@ class NG8Finish:
             out = _ng8_match(out, bridge_frames, match_exposure, match_contrast,
                              match_color, match_strength, settle_frames)
         sound = None
-        if keep_audio and audio is not None and mode != "Slow motion":
+        if (keep_audio or (audio_mode == "Mix" and soundtrack is not None)) and audio is not None and mode != "Slow motion" and audio_mode != "Mute":
             sr = audio["sample_rate"]
             count = round(len(out)/rate*sr)
             wav = audio["waveform"][..., :min(count, round(len(images)/fps*sr))]
             sound = dict(audio, waveform=torch.nn.functional.pad(wav,(0,count-wav.shape[-1])))
+        sound = _ng8_soundtrack(sound, soundtrack, len(out)/rate, audio_mode,
+                                original_volume_pct, music_volume_pct, music_offset_sec,
+                                music_fade_in_sec, music_fade_out_sec, peak_normalize)
         return out, float(rate), sound
 
 def gif_file(images, fps, limit_mb, max_side, gif_fps, directory, prefix="NG8_Loop", comment=""):
