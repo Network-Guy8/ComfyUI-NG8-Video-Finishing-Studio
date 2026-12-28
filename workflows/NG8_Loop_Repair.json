@@ -1,18 +1,18 @@
 {
-  "last_node_id": 11,
+  "last_node_id": 8,
   "last_link_id": 12,
   "nodes": [
     {
       "id": 1,
       "type": "LoadVideo",
-      "title": "01   /   Load video",
+      "title": "01   Load clip",
       "pos": [
         0,
-        50
+        0
       ],
       "size": [
-        320,
-        480
+        350,
+        490
       ],
       "flags": {},
       "order": 0,
@@ -41,12 +41,12 @@
       "id": 2,
       "type": "GetVideoComponents",
       "pos": [
-        385,
-        50
+        380,
+        0
       ],
       "size": [
-        300,
-        180
+        350,
+        190
       ],
       "flags": {},
       "order": 1,
@@ -147,7 +147,7 @@
           "links": null
         }
       ],
-      "title": "02   /   Source frames & FPS"
+      "title": "02   Source frames and speed"
     },
     {
       "type": "NG8Finish",
@@ -181,8 +181,8 @@
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
-            6,
-            11
+            11,
+            6
           ]
         },
         {
@@ -208,13 +208,7 @@
         4,
         2,
         0.0,
-        false,
-        false,
-        false,
-        false,
-        0.75,
-        7,
-        "Manual"
+        false
       ],
       "properties": {
         "Node name for S&R": "NG8Finish"
@@ -223,26 +217,26 @@
       "mode": 0,
       "id": 3,
       "pos": [
-        760,
-        15
+        800,
+        0
       ],
       "order": 3,
-      "title": "03   /   Finishing mode",
+      "title": "03   NG8 Video Finishing",
       "size": [
-        345,
-        435
+        350,
+        330
       ]
     },
     {
       "id": 4,
       "type": "CreateVideo",
       "pos": [
-        1560,
-        50
+        1220,
+        0
       ],
       "size": [
-        300,
-        260
+        350,
+        330
       ],
       "flags": {},
       "order": 5,
@@ -262,7 +256,7 @@
           "removable": null,
           "type": "IMAGE",
           "pos": null,
-          "link": 7
+          "link": 6
         },
         {
           "color_off": null,
@@ -319,19 +313,19 @@
         "chroma_subsampling": "auto",
         "codec": "none"
       },
-      "title": "04   /   Automatic FPS"
+      "title": "05   Automatic playback rate"
     },
     {
       "id": 5,
       "type": "SaveVideo",
-      "title": "05   /   MP4 preview",
+      "title": "06   Save MP4",
       "pos": [
-        1900,
-        50
+        1640,
+        0
       ],
       "size": [
-        330,
-        500
+        350,
+        490
       ],
       "flags": {},
       "order": 6,
@@ -358,12 +352,12 @@
       "id": 6,
       "type": "AutoLoadRifeTensorrtModel",
       "pos": [
-        385,
-        315
+        380,
+        260
       ],
       "size": [
-        300,
-        250
+        350,
+        330
       ],
       "flags": {},
       "order": 2,
@@ -389,59 +383,7 @@
         "Node name for S&R": "AutoLoadRifeTensorrtModel"
       },
       "widgets_values": [],
-      "title": "RIFE   /   Engine profile"
-    },
-    {
-      "id": 7,
-      "type": "RTXVideoSuperResolution",
-      "pos": [
-        1180,
-        50
-      ],
-      "size": [
-        305,
-        250
-      ],
-      "flags": {},
-      "order": 4,
-      "mode": 4,
-      "properties": {
-        "Node name for S&R": "RTXVideoSuperResolution"
-      },
-      "inputs": [
-        {
-          "name": "images",
-          "type": "IMAGE",
-          "link": 6
-        }
-      ],
-      "outputs": [
-        {
-          "name": "upscaled_images",
-          "type": "IMAGE",
-          "links": [
-            7
-          ],
-          "slot_index": 0
-        }
-      ],
-      "widgets_values": [
-        "scale by multiplier",
-        2,
-        "ULTRA",
-        0.5,
-        "8-bit RGB"
-      ],
-      "widgets_values_named": {
-        "resize_type": "scale by multiplier",
-        "resize_type.scale": 2,
-        "quality": "ULTRA",
-        "strength": 0.5,
-        "image_encoding": "8-bit RGB"
-      },
-      "color": "#223",
-      "bgcolor": "#335",
-      "title": "RTX   /   Video only"
+      "title": "TensorRT   \u2022   Match engine profile to source"
     },
     {
       "type": "NG8Gif",
@@ -462,12 +404,7 @@
         true,
         15.0,
         960,
-        24,
-        "NG8/NG8_Loop",
-        false,
-        "",
-        "",
-        ""
+        24
       ],
       "properties": {
         "Node name for S&R": "NG8Gif"
@@ -476,103 +413,15 @@
       "mode": 0,
       "id": 8,
       "pos": [
-        1560,
-        675
+        1220,
+        440
       ],
       "order": 7,
-      "title": "GIF   /   Keep save_gif enabled",
+      "title": "07   NG8 GIF   \u2022   Size limit in MB",
       "size": [
-        360,
-        500
+        350,
+        330
       ]
-    },
-    {
-      "id": 9,
-      "type": "Fast Groups Muter (rgthree)",
-      "pos": [
-        760,
-        510
-      ],
-      "size": [
-        345,
-        135
-      ],
-      "title": "Outputs   /   Enable one or both",
-      "flags": {},
-      "mode": 0,
-      "order": 9,
-      "properties": {
-        "matchColors": "",
-        "matchTitle": "^Save ",
-        "showNav": true,
-        "showAllGraphs": false,
-        "sort": "position",
-        "customSortAlphabet": "",
-        "toggleRestriction": "default"
-      },
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "OPT_CONNECTION",
-          "type": "*",
-          "links": null
-        }
-      ]
-    },
-    {
-      "id": 10,
-      "type": "Fast Groups Bypasser (rgthree)",
-      "pos": [
-        760,
-        710
-      ],
-      "size": [
-        345,
-        135
-      ],
-      "title": "RTX   /   Off by default",
-      "flags": {},
-      "mode": 0,
-      "order": 10,
-      "properties": {
-        "matchColors": "",
-        "matchTitle": "^RTX Upscale$",
-        "showNav": true,
-        "showAllGraphs": false,
-        "sort": "position",
-        "customSortAlphabet": "",
-        "toggleRestriction": "default"
-      },
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "OPT_CONNECTION",
-          "type": "*",
-          "links": null
-        }
-      ]
-    },
-    {
-      "id": 11,
-      "type": "Note",
-      "pos": [
-        0,
-        680
-      ],
-      "size": [
-        685,
-        245
-      ],
-      "title": "NG8 VIDEO FINISHING STUDIO    /    Quick start",
-      "flags": {},
-      "order": 11,
-      "mode": 0,
-      "properties": {},
-      "widgets_values": [
-        "Load a clip and choose a mode. Use Outputs to switch MP4 and GIF independently.\n\nLoop repair    Add 4 frames across the join. No repeated endpoints added.\nSmooth          Increase FPS while keeping the same duration.\nSlow motion   Extend duration by the multiplier. Audio is muted.\nExport only    Skip interpolation.\n\nLeave duplicate_threshold at 0 to keep all source frames. RTX affects MP4 only.\nGIF starts at 24 fps maximum and shrinks to fit under 15 MB.\n\nDuplicate mode: use Recommend for a console suggestion, Auto to apply it."
-      ],
-      "color": "#233",
-      "bgcolor": "#344"
     }
   ],
   "links": [
@@ -617,22 +466,6 @@
       "AUDIO"
     ],
     [
-      6,
-      3,
-      0,
-      7,
-      0,
-      "IMAGE"
-    ],
-    [
-      7,
-      7,
-      0,
-      4,
-      0,
-      "IMAGE"
-    ],
-    [
       8,
       3,
       2,
@@ -671,85 +504,27 @@
       8,
       1,
       "FLOAT"
+    ],
+    [
+      6,
+      3,
+      0,
+      4,
+      0,
+      "IMAGE"
     ]
   ],
-  "groups": [
-    {
-      "id": 1,
-      "title": "Source",
-      "bounding": [
-        -20,
-        -30,
-        730,
-        630
-      ],
-      "color": "#355878",
-      "font_size": 22,
-      "flags": {}
-    },
-    {
-      "id": 2,
-      "title": "NG8   /   Finishing",
-      "bounding": [
-        735,
-        -65,
-        395,
-        1025
-      ],
-      "color": "#337468",
-      "font_size": 22,
-      "flags": {}
-    },
-    {
-      "id": 3,
-      "title": "RTX Upscale",
-      "bounding": [
-        1155,
-        -30,
-        355,
-        365
-      ],
-      "color": "#775890",
-      "font_size": 22,
-      "flags": {}
-    },
-    {
-      "id": 4,
-      "title": "Save MP4",
-      "bounding": [
-        1535,
-        -30,
-        720,
-        620
-      ],
-      "color": "#39705e",
-      "font_size": 22,
-      "flags": {}
-    },
-    {
-      "id": 5,
-      "title": "Save GIF",
-      "bounding": [
-        1535,
-        600,
-        720,
-        625
-      ],
-      "color": "#97603b",
-      "font_size": 22,
-      "flags": {}
-    }
-  ],
+  "groups": [],
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.65,
+      "scale": 0.55,
       "offset": [
-        55,
-        90
+        90,
+        190
       ]
     }
   },
   "version": 0.4,
-  "id": "237bb084-2250-43da-900e-99b0c4489a78"
+  "id": "59255d84-6131-4973-bcdc-58072ba69fd5"
 }
